@@ -1,0 +1,12 @@
+C:\Users\Andrey\git\AblerexUPS\AblerexUpsApp\bin\Debug\AblerexUpsApp.exe.config
+C:\Users\Andrey\git\AblerexUPS\AblerexUpsApp\bin\Debug\AblerexUpsApp.exe
+C:\Users\Andrey\git\AblerexUPS\AblerexUpsApp\bin\Debug\AblerexUpsApp.pdb
+C:\Users\Andrey\git\AblerexUPS\AblerexUpsApp\obj\Debug\AblerexUpsApp.csproj.AssemblyReference.cache
+C:\Users\Andrey\git\AblerexUPS\AblerexUpsApp\obj\Debug\AblerexUpsApp.Form1.resources
+C:\Users\Andrey\git\AblerexUPS\AblerexUpsApp\obj\Debug\AblerexUpsApp.Form2.resources
+C:\Users\Andrey\git\AblerexUPS\AblerexUpsApp\obj\Debug\AblerexUpsApp.Properties.Resources.resources
+C:\Users\Andrey\git\AblerexUPS\AblerexUpsApp\obj\Debug\AblerexUpsApp.csproj.GenerateResource.cache
+C:\Users\Andrey\git\AblerexUPS\AblerexUpsApp\obj\Debug\AblerexUpsApp.csproj.CoreCompileInputs.cache
+C:\Users\Andrey\git\AblerexUPS\AblerexUpsApp\obj\Debug\AblerexUpsApp.exe
+C:\Users\Andrey\git\AblerexUPS\AblerexUpsApp\obj\Debug\AblerexUpsApp.pdb
+C:\Users\Andrey\git\AblerexUPS\AblerexUpsApp\obj\Debug\AblerexUpsApp.exe.config

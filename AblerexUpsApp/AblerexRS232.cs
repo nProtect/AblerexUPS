@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
+using System.IO.Ports;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using System.IO;
-using System.IO.Ports;
 using System.Windows.Forms;
+using static System.Net.Mime.MediaTypeNames;
+using System.Globalization;
 
 namespace AblerexUpsApp
 {
@@ -46,7 +48,7 @@ namespace AblerexUpsApp
         public int BypassWindow { get; private set; }
         public int Synchronization { get; private set; }
         public bool Q3DataAvaiable { get; set; }
-
+        public string CurrentCommand { get; private set; }
         public bool UPSConnect(string szPortName)
         {
             try
@@ -101,71 +103,78 @@ namespace AblerexUpsApp
             double BatVal;
             bool upsType = false;
 
-            if (indata.Substring(0, 1) == "#")
+            switch (CurrentCommand)
             {
-                indata = indata.Substring(1);
+                case "I\r":
+                    {
+                        indata = indata.Substring(1);
+                        List<string> ModelInfo = indata.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+                        Brand = ModelInfo[0];
+                        Model = ModelInfo[1];
+                        FirmwareVersion = ModelInfo[2];
+                    }
+                    break;
+                case "F\r":
+                    {
+                        indata = indata.Substring(1);
+                        string[] ratedInfo = indata.Split(' ');
 
-                if (indata.Contains("Ablerex") || indata.Contains("ABLEREX")) //I Command
-                {
-                    string[] ModelInfo = indata.Split(' ');
-                    Brand = ModelInfo[0];
-                    Model = ModelInfo[9] + " " + ModelInfo[10];
-                    FirmwareVersion = ModelInfo[11];
-                }
-                else //F Command
-                {
-                    string[] ratedInfo = indata.Split(' ');
-                    
-                    RatedVoltage = (float)Convert.ToDouble(ratedInfo[0]);
-                    RatedCurrent = Convert.ToInt32(ratedInfo[1]);
-                    BatteryVoltage = (float)Convert.ToDouble(ratedInfo[2]);
-                    RatedFrequency = (float)Convert.ToDouble(ratedInfo[3]);
-                }
+                        RatedVoltage = (float)double.Parse(ratedInfo[0], CultureInfo.InvariantCulture);
+                        RatedCurrent = Convert.ToInt32(ratedInfo[1]);
+                        BatteryVoltage = (float)double.Parse(ratedInfo[2], CultureInfo.InvariantCulture);
+                        RatedFrequency = (float)double.Parse(ratedInfo[3], CultureInfo.InvariantCulture);
+                    }
+                    break;
+
+
+                case "Q1\r"://Q1 Command
+                    {
+                        indata = indata.Substring(1);
+                        RawData = indata;
+                        string[] upsState = indata.Split(' ');
+
+                        InputVoltage = (float)double.Parse(upsState[0], CultureInfo.InvariantCulture);
+                        OutputVoltage = (float)double.Parse(upsState[2], CultureInfo.InvariantCulture);
+                        UPSLoad = Convert.ToInt32(upsState[3]);
+                        UPSLoadAmp = (Convert.ToDouble(UPSLoad) / Convert.ToDouble(100.0)) * RatedCurrent;
+                        UPSLoadWatt = (float)Convert.ToDouble(OutputVoltage * UPSLoadAmp);
+
+                        InputFrequency = (float)double.Parse(upsState[4], CultureInfo.InvariantCulture);
+                        Temperature = (float)double.Parse(upsState[6], CultureInfo.InvariantCulture);
+
+                        //UPS Battery Capacity
+                        StatusFlag = upsState[7];
+                        BatVal = double.Parse(upsState[5], CultureInfo.InvariantCulture);
+
+                        if (Convert.ToInt16(RawData.Substring(42, 1)) == 0)
+                        {
+                            upsType = false;
+                        }
+                        else if (Convert.ToInt16(RawData.Substring(42, 1)) == 1)
+                        {
+                            upsType = true;
+                        }
+
+                        //BatteryVoltage
+                        BatteryPercent = CalCapacity(upsType, BatVal.ToString(), BatteryVoltage.ToString());
+                    }
+                    break;
+                case "Q3\r"://Q3 Command
+                    {
+                        indata = indata.Substring(5);
+
+                        DisplaySystem = Convert.ToInt32(indata.Substring(0, 1)); //Display System
+                        VoltageOutput = Convert.ToInt32(indata.Substring(1, 1)); //Vout
+                        UPSMode = Convert.ToInt32(indata.Substring(4, 1)); //UPS Mode
+                        FineTuning = Convert.ToInt32(indata.Substring(7, 1)); //Fine Tuning
+                        BypassWindow = Convert.ToInt32(indata.Substring(8, 1)); //Bypass Window
+                        Synchronization = Convert.ToInt32(indata.Substring(9, 1)); //Synchronization
+
+                        Q3DataAvaiable = true;
+                    }
+                    break;
             }
-            else if (indata.Substring(0, 1) == "(") //Q1 Command
-            {
-                indata = indata.Substring(1);
-                RawData = indata;
-                string[] upsState = indata.Split(' ');
 
-                InputVoltage = (float)Convert.ToDouble(upsState[0]);
-                OutputVoltage = (float)Convert.ToDouble(upsState[2]);
-                UPSLoad = Convert.ToInt32(upsState[3]);
-                UPSLoadAmp = (Convert.ToDouble(UPSLoad) / Convert.ToDouble(100.0)) * RatedCurrent;
-                UPSLoadWatt = (float)Convert.ToDouble(OutputVoltage * UPSLoadAmp);
-
-                InputFrequency = (float)Convert.ToDouble(upsState[4]);
-                Temperature = (float)Convert.ToDouble(upsState[6]);
-
-                //UPS Battery Capacity
-                StatusFlag = upsState[7];
-                BatVal = Convert.ToDouble(upsState[5]);
-
-                if (Convert.ToInt16(RawData.Substring(42, 1)) == 0)
-                {
-                    upsType = false;
-                }
-                else if (Convert.ToInt16(RawData.Substring(42, 1)) == 1)
-                {
-                    upsType = true;
-                }
-
-                //BatteryVoltage
-                BatteryPercent = CalCapacity(upsType, BatVal.ToString(), BatteryVoltage.ToString());
-            }
-            else if (indata.Substring(0, 5) == "M02.0" || indata.Substring(0, 5) == "M00.0") //Q3 Command
-            {
-                indata = indata.Substring(5);
-
-                DisplaySystem = Convert.ToInt32(indata.Substring(0, 1)); //Display System
-                VoltageOutput = Convert.ToInt32(indata.Substring(1, 1)); //Vout
-                UPSMode = Convert.ToInt32(indata.Substring(4, 1)); //UPS Mode
-                FineTuning = Convert.ToInt32(indata.Substring(7, 1)); //Fine Tuning
-                BypassWindow = Convert.ToInt32(indata.Substring(8, 1)); //Bypass Window
-                Synchronization = Convert.ToInt32(indata.Substring(9, 1)); //Synchronization
-
-                Q3DataAvaiable = true;
-            }
         }
 
         private double CalCapacity(bool UPStype, string BatVol, string RatVol)
@@ -210,9 +219,11 @@ namespace AblerexUpsApp
         {
             if (IsOpen() == true)
             {
-                string szWriteCommand = szCommand + "\r";
-                rs232.Write(szWriteCommand);
+                CurrentCommand = szCommand + "\r";
+                rs232.Write(CurrentCommand);
             }
+            else 
+                CurrentCommand = "";
         }
 
         public bool IsOpen()
