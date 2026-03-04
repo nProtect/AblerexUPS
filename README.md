@@ -1,5 +1,5 @@
 # AblerexUPS
-Ablerex RS-RT Series configuration program
+Ablerex XX-RT Series configuration program (and others with MegaTec protocol)
 
 ![Program Screenshot](https://raw.githubusercontent.com/nProtect/AblerexUPS/master/screenshot.png)
 
@@ -13,7 +13,7 @@ so I created own and decide to share to public.
 
 # This program may work with other Ablerex UPS model, Please use at your own risk!
 
-Tested on Ablerex RS-RT 2000 and working.
+Tested on Ablerex RS-RT 2000, MP-RT 3000 and working.
 - Change output voltage
 - Change UPS mode from Normal to ECO (and ECO back to Normal)
 
@@ -34,6 +34,6 @@ Tested on Ablerex RS-RT 2000 and working.
 
 **ECO Mode = While AC avaiable, UPS will change to Bypass mode, if AC loss UPS switch to normal mode until AC power back. (aka. Line Interactive Mode)
 
-This app created on Visual Studio 2017 and using .NET Framework 4.5
+This app created on Visual Studio 2022 and using .NET Framework 4.8
 
 Pull requrest are welcome!
